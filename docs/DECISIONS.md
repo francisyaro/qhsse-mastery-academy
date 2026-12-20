@@ -34,4 +34,10 @@
 - **Date** : 2026-12-20 · **Statut** : proposée · Garantit le principe 17.
 
 ## ADR-008 — npm comme gestionnaire de paquets
-- **Date** : 2026-12-20 · **Statut** : proposée · npm 11 disponible ; pnpm absent. Utiliser `npm.cmd` sous PowerShell (politique d'exécution).
+- **Date** : 2026-12-20 · **Statut** : acceptée · npm 11 disponible ; pnpm absent. Utiliser `npm.cmd` sous PowerShell (politique d'exécution).
+
+## ADR-009 — Next.js 16 : convention `proxy.ts` et désactivation de `cacheComponents` en V0.1
+- **Date** : 2026-12-20 · **Statut** : acceptée
+- **Contexte** : Next.js 16.5.3 remplace `middleware.ts` par `src/proxy.ts` et propose `cacheComponents: true` par défaut dans le gabarit.
+- **Justification** : utiliser la convention officielle `src/proxy.ts` ; désactiver `cacheComponents` en V0.1 afin de garder un modèle d'authentification SSR simple et déterministe (layouts `/espace` et `/admin` en `force-dynamic`).
+- **Conséquences** : aucun risque de mise en cache involontaire de données authentifiées.

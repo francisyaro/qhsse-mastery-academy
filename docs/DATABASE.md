@@ -37,4 +37,4 @@ Fichiers `supabase/migrations/<timestamp>_<nom>.sql`, jamais modifiés après ap
 
 | Migration | Version | Description | Statut |
 |---|---|---|---|
-| — | — | Aucune migration créée (V0.0) | — |
+| `20261220090000_identity.sql` | V0.1 | Tables identité, rôles, préférences, audit_logs, system_settings, feature_flags, RLS, fonctions sécurisées | Créée (à appliquer sur Supabase dev/staging) |

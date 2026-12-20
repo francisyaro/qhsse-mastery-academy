@@ -11,3 +11,6 @@ test-results/
 supabase/.temp/
 *.log
 .DS_Store
+*.tsbuildinfo
+next-env.d.ts
+*.pem
