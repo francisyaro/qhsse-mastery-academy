@@ -1,33 +1,27 @@
 # État du projet
 
-- **Version actuelle** : V0.1 — Fondations techniques et authentification (code prêt, en attente de configuration Supabase/Vercel pour recette en préproduction)
+- **Version actuelle** : V0.1 — Fondations techniques et authentification (code + Supabase staging + tests RLS validés ; en attente du compte Vercel `faso-web` pour déployer la préproduction)
 - **Dernière version validée** : V0.0 (`v0.0.0`)
 - **Date** : 2026-12-20
 
-## Terminé (V0.1 — code local)
-- Initialisation Next.js 16.5.3 (App Router, Turbopack), React 19.3.1, TypeScript strict (`noUncheckedIndexedAccess`), Tailwind CSS 4, Lucide, next-themes, Zod 4, React Hook Form.
-- Outillage qualité : ESLint 10, Prettier, Vitest 5, Playwright 1.66, CI GitHub Actions (`.github/workflows/ci.yml`).
-- Migration SQL `supabase/migrations/20261220090000_identity.sql` (7 tables, RLS sur toutes les tables, trigger `handle_new_user`, fonctions `security definer` pour rôles, liste admin et journal d'audit) + script manuel `supabase/manual/bootstrap_super_admin.sql`.
-- Clients Supabase (`server.ts`, `client.ts`, `admin.ts` server-only) et `src/proxy.ts` (protection `/espace` et `/admin`).
-- Authentification complète : inscription, vérification email, connexion, déconnexion, réinitialisation mot de passe, suppression de compte, Google OAuth (derrière flag), callback `/auth/callback`.
-- Parcours d'accueil (`/espace/accueil`) : niveau académique, expérience, connaissances, objectifs, domaines, disponibilité hebdomadaire (configurable, ex. 38 h / 2 400 h), langue, qualifications visées, date cible.
-- 8 pages publiques (`/`, `/academie`, `/catalogue`, `/methode`, `/certificats`, `/contact`, `/confidentialite`, `/conditions-utilisation`).
-- Espace apprenant (6 rubriques : tableau de bord, profil, formations, résultats, certificats, paramètres) avec états vides explicites.
-- Administration minimale (`/admin`, `/admin/utilisateurs`, `/admin/journal`) protégée côté serveur + gestion des rôles réservée à `super_admin`.
+## Terminé (V0.1)
+- Dépôt GitHub `https://github.com/francisyaro/qhsse-mastery-academy.git` connecté, tag `v0.0.0` et branche `main` poussés.
+- Application Next.js 16.5.3 (App Router, Turbopack), React 19.3.1, TypeScript strict, Tailwind CSS 4, mode clair/sombre, ESLint 10, Prettier, Vitest 5, Playwright 1.66.
+- Projet Supabase gratuit `qhsse-mastery-academy-staging` créé (`cxizfcmxfzeikkgcylsk`, `eu-west-3`), migration `20261220090000_identity.sql` appliquée, `.env.local` configuré (non versionné).
+- Authentification complète, parcours d'accueil, 8 pages publiques, espace apprenant (6 rubriques), administration minimale.
+- Tests d'isolation RLS et non-escalade exécutés sur la base Supabase réelle (`scripts/verify-rls.mjs`).
 
-## En cours / restant avant clôture V0.1 (`v0.1.0`)
-- Création et connexion du projet Supabase (dev/staging) + application de la migration `20261220090000_identity.sql`.
-- Liaison et déploiement en préproduction sur Vercel (`https://vercel.com/faso-web`) avec variables d'environnement.
-- Recette des parcours d'authentification et d'isolation RLS sur l'URL réelle de préproduction.
-- Exécution des tests E2E Playwright (non exécutés localement car navigateurs Playwright non installés).
+## En cours / blocage unique avant clôture V0.1 (`v0.1.0`)
+- **Vercel :** le CLI local est connecté au compte `dsomeehslynx-5982` (équipe `ehs-lynx-afrik`), qui n'a pas accès au scope `faso-web` (`https://vercel.com/faso-web`).
+- **CI GitHub Actions :** le modèle est conservé dans `docs/ci.workflow.yml.example` car le jeton GitHub CLI local n'a pas le scope `workflow`.
 
 ## Derniers tests (2026-12-20)
 - `npm.cmd run typecheck` : **RÉUSSI** (0 erreur).
 - `npm.cmd run lint` : **RÉUSSI** (0 erreur, 0 avertissement).
 - `npm.cmd run test` : **RÉUSSI** (3 fichiers, 9 tests unitaires).
-- `npm.cmd run build` : **RÉUSSI** (compilation + génération des pages).
-- `npm.cmd run test:e2e` : **NON EXÉCUTÉ** (navigateurs Playwright non téléchargés ; à lancer après connexion Supabase/préprod).
-- Tests d'isolation RLS sur base réelle : **NON EXÉCUTÉS** (aucun projet Supabase connecté pour l'instant).
+- `npm.cmd run build` : **RÉUSSI** (compilation + routes `/espace/*` et `/admin/*` en rendu dynamique).
+- `node scripts/verify-rls.mjs` (Supabase staging réel) : **RÉUSSI** (10/10 assertions : trigger profil, rôle `learner`, isolation `profiles`/`learner_preferences`/`audit_logs`, blocage `user_roles`, `grant_role` et `admin_list_users`).
+- `npm.cmd run test:e2e` : **NON EXÉCUTÉ** (navigateurs Playwright non installés).
 
 ## Prochaine tâche prioritaire
-Connecter le projet Supabase (appliquer la migration SQL) et déployer la préproduction sur Vercel (`faso-web`), puis tester tous les parcours d'authentification et l'isolation RLS avant validation et tag `v0.1.0`.
+Connecter le compte Vercel `faso-web` (ou autoriser un autre scope), déployer la préproduction, tester l'authentification sur l'URL réelle, puis poser le tag `v0.1.0` après validation.
