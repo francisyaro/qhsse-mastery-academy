@@ -2,7 +2,16 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V0.3 Évaluations et corrections automatiques (en attente de validation — 2026-12-22)
+## [Non publié] — V0.4 Certificats et passeport de compétences (en attente de validation — 2026-12-22)
+### Ajouté
+- Migration SQL `20261222110000_competencies_and_certificates.sql` : référentiel de compétences, prérequis, suivi de maîtrise apprenant (les compétences `field_required` ne sont jamais validées par la plateforme seule), certificats internes idempotents côté serveur, vérifications publiques à données minimales et révocations traçables.
+- Peuplement du référentiel de 8 compétences et 4 liens de prérequis (`scripts/seed-v04.ts`).
+- Générateur PDF A4 paysage + QR code embarqué (`pdf-lib` + `qrcode`) via `/api/certificates/[publicCode]/pdf`, portant la mention obligatoire de certificat interne de réussite.
+- Page publique de vérification `/verifier` et `/verifier/[publicCode]` (données minimales, consentement explicite de l'apprenant pour afficher son nom, détection immédiate des certificats révoqués).
+- Espace **Mes certificats** (`/espace/certificats`), **Passeport de compétences** (`/espace/passeport`) et administration des révocations (`/admin/certificats`).
+- Tests unitaires PDF/QR (15 tests Vitest) et tests de sécurité/idempotence/vérification publique en réel sur Supabase staging (7/7 assertions).
+
+## [0.3.0] — V0.3 Évaluations et corrections automatiques (2026-12-22)
 ### Ajouté
 - Migration SQL `20261222100000_assessments.sql` : banques de questions, versions immuables, table séparée `question_answer_keys` inaccessible aux apprenants, évaluations, tentatives verrouillées, réponses corrigées, `security_events`, notation déterministe serveur (`grade_question_answer`, `start_assessment_attempt`, `submit_assessment_attempt`).
 - 26 questions objectives sourcées (9 types : choix unique/multiples, vrai/faux, classement, association, texte à compléter, numérique avec tolérance, identification de dangers, matrice de risques 4×4) et 6 évaluations opérationnelles pour `QHSSE-101`, `QHSSE-102` et `QHSSE-103` (`scripts/seed-v03.ts`).

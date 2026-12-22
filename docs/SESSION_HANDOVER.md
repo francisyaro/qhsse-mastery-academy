@@ -1,10 +1,10 @@
 # Passation de session
 
-## Session 2026-12-22 — V0.3 Évaluations et corrections automatiques
+## Session 2026-12-22 — V0.4 Certificats internes et passeport de compétences
 - **Travail effectué** :
-  - Tag `v0.2.0` posé et poussé.
-  - Migration `20261222100000_assessments.sql` appliquée sur Supabase staging (`cxizfcmxfzeikkgcylsk`).
-  - Peuplement des 26 questions objectives (9 types) et 6 évaluations opérationnelles pour `QHSSE-101`, `QHSSE-102`, `QHSSE-103`.
-  - Implémentation du moteur d'évaluation côté serveur, de l'interface interactive multi-types, de la correction détaillée, de la remédiation ciblée et de `/espace/resultats`.
-  - Validation complète (`typecheck`, `lint`, `vitest` 13/13, `verify-rls.mjs` 9/9, `build`, push GitHub, déploiement Preview Vercel).
-- **Prochaine étape** : après validation utilisateur, poser `v0.3.0` et lancer V0.4 (compétences, certificats internes PDF + QR, vérification publique, passeport de compétences).
+  - Tag `v0.3.0` posé et poussé.
+  - Migration `20261222110000_competencies_and_certificates.sql` appliquée sur Supabase staging (`cxizfcmxfzeikkgcylsk`).
+  - Peuplement du référentiel de 8 compétences et 4 liens de prérequis (`scripts/seed-v04.ts`).
+  - Implémentation du générateur PDF + QR code (`pdf-lib`, `qrcode`), de `/api/certificates/[publicCode]/pdf`, de `/verifier` + `/verifier/[publicCode]`, de `/espace/certificats`, de `/espace/passeport` et de `/admin/certificats`.
+  - Validation complète (`typecheck`, `lint`, `vitest` 15/15, `verify-rls.mjs` 7/7, `build`, push GitHub, déploiement Preview Vercel).
+- **Prochaine étape** : après validation utilisateur, poser `v0.4.0` et valider les choix de fournisseur/budget IA pour V0.5 (couche d'abstraction multi-fournisseurs + repli sans IA).

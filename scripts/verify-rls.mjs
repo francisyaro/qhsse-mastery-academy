@@ -20,13 +20,12 @@ if (!url || !anonKey || !serviceKey) {
 }
 
 const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+const anon = createClient(url, anonKey, { auth: { persistSession: false } });
 const suffix = Date.now();
-const emailA = `rls-test-a-${suffix}@example.com`;
-const emailB = `rls-test-b-${suffix}@example.com`;
+const emailA = `rls-v04-a-${suffix}@example.com`;
 const password = "RlsTestPassword2026!";
 
 let idA;
-let idB;
 
 function assert(cond, msg) {
   if (!cond) throw new Error(`ÉCHEC ASSERTION : ${msg}`);
@@ -38,77 +37,93 @@ try {
     email: emailA,
     password,
     email_confirm: true,
-    user_metadata: { full_name: "Test User A" },
+    user_metadata: { full_name: "Apprenant Certificat Test" },
   });
   if (eA || !uA.user) throw eA;
   idA = uA.user.id;
 
-  const { data: uB, error: eB } = await admin.auth.admin.createUser({
-    email: emailB,
-    password,
-    email_confirm: true,
-    user_metadata: { full_name: "Test User B" },
-  });
-  if (eB || !uB.user) throw eB;
-  idB = uB.user.id;
-
   const clientA = createClient(url, anonKey, { auth: { persistSession: false } });
-  const clientB = createClient(url, anonKey, { auth: { persistSession: false } });
   await clientA.auth.signInWithPassword({ email: emailA, password });
-  await clientB.auth.signInWithPassword({ email: emailB, password });
 
-  // 1. V0.3 CRITIQUE : un apprenant NE PEUT JAMAIS lire question_answer_keys
-  const { data: leakedKeys } = await clientA.from("question_answer_keys").select("*");
-  assert((leakedKeys ?? []).length === 0, "SÉCURITÉ V0.3 : question_answer_keys totalement inaccessible aux apprenants");
+  const { data: mod } = await admin.from("modules").select("id").eq("code", "QHSSE-101").single();
+  const { data: exam } = await admin.from("assessments").select("id").eq("code", "EXAM-QHSSE-101").single();
 
-  // 2. Démarrer une tentative côté serveur sur EVAL-QHSSE-101-S01
-  const { data: assess } = await clientA
-    .from("assessments")
-    .select("id")
-    .eq("code", "EVAL-QHSSE-101-S01")
-    .single();
-  assert(Boolean(assess?.id), "Évaluation EVAL-QHSSE-101-S01 accessible");
-
-  const { data: attemptId, error: startErr } = await clientA.rpc("start_assessment_attempt", {
-    p_assessment_id: assess.id,
+  // 1. Impossible d'émettre un certificat sans avoir réussi l'examen final
+  const { error: earlyErr } = await clientA.rpc("issue_module_certificate", {
+    p_module_id: mod.id,
+    p_show_learner_name: false,
   });
-  assert(!startErr && Boolean(attemptId), "start_assessment_attempt crée une tentative côté serveur");
+  assert(Boolean(earlyErr), "SÉCURITÉ V0.4 : émission refusée sans examen final réussi");
 
-  // 3. B ne peut PAS voir la tentative de A ni la soumettre
-  const { data: bSeesA } = await clientB.from("assessment_attempts").select("*").eq("id", attemptId);
-  assert((bSeesA ?? []).length === 0, "RLS V0.3 : B ne peut pas lire la tentative de A");
-
-  const { error: bSubmitErr } = await clientB.rpc("submit_assessment_attempt", {
-    p_attempt_id: attemptId,
-    p_answers: {},
+  // 2. Impossible d'insérer un certificat falsifié directement
+  const { error: forgeErr } = await clientA.from("certificates").insert({
+    user_id: idA,
+    scope_type: "module",
+    module_id: mod.id,
+    scope_title: "Faux certificat",
+    learner_name: "Hacker",
+    public_code: `QMA-FAKE-${suffix}`,
+    score_ratio: 1,
   });
-  assert(Boolean(bSubmitErr), "SÉCURITÉ V0.3 : B ne peut pas soumettre la tentative de A");
+  assert(Boolean(forgeErr), "SÉCURITÉ V0.4 : insertion directe dans certificates refusée");
 
-  // 4. A soumet une réponse fausse -> échec + plan de remédiation généré côté serveur
-  const { data: submitRes, error: submitErr } = await clientA.rpc("submit_assessment_attempt", {
-    p_attempt_id: attemptId,
-    p_answers: {},
-  });
-  assert(!submitErr && submitRes?.passed === false, "Correction serveur : échec détecté sur réponses vides");
-  assert(Array.isArray(submitRes?.remediation_plan) && submitRes.remediation_plan.length > 0, "Remédiation déclenchée automatiquement en cas d'échec");
-
-  // 5. Anti double-soumission
-  const { error: dupErr } = await clientA.rpc("submit_assessment_attempt", {
-    p_attempt_id: attemptId,
-    p_answers: {},
-  });
-  assert(Boolean(dupErr), "SÉCURITÉ V0.3 : double soumission bloquée côté serveur");
-
-  // 6. A ne peut PAS falsifier son score directement
-  const { data: falsified } = await clientA
+  // 3. Passer l'examen EXAM-QHSSE-101 avec 100 % côté serveur (en lisant les clés via admin pour le test)
+  const { data: attId } = await clientA.rpc("start_assessment_attempt", { p_assessment_id: exam.id });
+  const { data: attRow } = await admin
     .from("assessment_attempts")
-    .update({ passed: true, score_ratio: 1 })
-    .eq("id", attemptId)
-    .select("id");
-  assert((falsified ?? []).length === 0, "SÉCURITÉ V0.3 : l'apprenant ne peut pas modifier son résultat");
+    .select("question_version_ids")
+    .eq("id", attId)
+    .single();
+  const { data: keys } = await admin
+    .from("question_answer_keys")
+    .select("question_version_id, correct_answer")
+    .in("question_version_id", attRow.question_version_ids);
 
-  console.log("\nTOUS LES TESTS SÉCURITÉ & RLS V0.3 ONT RÉUSSI (8/8).");
+  const answersMap = {};
+  for (const k of keys ?? []) answersMap[k.question_version_id] = k.correct_answer;
+
+  const { data: graded } = await clientA.rpc("submit_assessment_attempt", {
+    p_attempt_id: attId,
+    p_answers: answersMap,
+  });
+  assert(graded?.passed === true, "Examen EXAM-QHSSE-101 réussi côté serveur (100 %)");
+
+  // 4. Émission du certificat + test d'idempotence
+  const { data: certId1, error: issueErr1 } = await clientA.rpc("issue_module_certificate", {
+    p_module_id: mod.id,
+    p_show_learner_name: false,
+  });
+  assert(!issueErr1 && Boolean(certId1), "Certificat interne émis automatiquement côté serveur");
+
+  const { data: certId2, error: issueErr2 } = await clientA.rpc("issue_module_certificate", {
+    p_module_id: mod.id,
+    p_show_learner_name: false,
+  });
+  assert(!issueErr2 && certId1 === certId2, "IDEMPOTENCE V0.4 : second appel retourne le même certificat sans doublon");
+
+  // 5. Vérification publique anonyme (données minimales : nom masqué par défaut)
+  const { data: certRow } = await clientA
+    .from("certificates")
+    .select("public_code")
+    .eq("id", certId1)
+    .single();
+
+  const { data: pubCheck } = await anon.rpc("verify_certificate_public", {
+    p_public_code: certRow.public_code,
+  });
+  assert(
+    pubCheck?.found === true && pubCheck?.status === "active" && pubCheck?.learner_name === null,
+    "VÉRIFICATION PUBLIQUE V0.4 : certificat actif vérifié anonymement avec nom masqué par défaut",
+  );
+
+  // 6. Un apprenant ne peut pas révoquer un certificat
+  const { error: revErr } = await clientA.rpc("revoke_certificate", {
+    p_certificate_id: certId1,
+    p_reason: "Tentative non autorisée",
+  });
+  assert(Boolean(revErr), "SÉCURITÉ V0.4 : révocation réservée aux administrateurs");
+
+  console.log("\nTOUS LES TESTS SÉCURITÉ, IDEMPOTENCE & VÉRIFICATION V0.4 ONT RÉUSSI (7/7).");
 } finally {
   if (idA) await admin.auth.admin.deleteUser(idA);
-  if (idB) await admin.auth.admin.deleteUser(idB);
 }

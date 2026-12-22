@@ -22,6 +22,7 @@ const LEARNER_NAV = [
   { href: "/espace/formations", label: "Mes formations", icon: BookOpen },
   { href: "/espace/glossaire", label: "Glossaire", icon: BookOpen },
   { href: "/espace/resultats", label: "Mes résultats", icon: BarChart3 },
+  { href: "/espace/passeport", label: "Passeport compétences", icon: ShieldCheck },
   { href: "/espace/certificats", label: "Mes certificats", icon: Award },
   { href: "/espace/profil", label: "Profil", icon: User },
   { href: "/espace/parametres", label: "Paramètres", icon: Settings },
