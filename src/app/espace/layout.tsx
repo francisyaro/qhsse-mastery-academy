@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic";
 const LEARNER_NAV = [
   { href: "/espace", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/espace/formations", label: "Mes formations", icon: BookOpen },
+  { href: "/espace/glossaire", label: "Glossaire", icon: BookOpen },
   { href: "/espace/resultats", label: "Mes résultats", icon: BarChart3 },
   { href: "/espace/certificats", label: "Mes certificats", icon: Award },
   { href: "/espace/profil", label: "Profil", icon: User },

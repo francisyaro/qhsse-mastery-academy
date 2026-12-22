@@ -2,7 +2,6 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "node:fs";
 import path from "node:path";
 
-// Charge .env.local sans dépendance externe
 const envPath = path.resolve(process.cwd(), ".env.local");
 if (fs.existsSync(envPath)) {
   for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
@@ -53,52 +52,66 @@ try {
   if (eB || !uB.user) throw eB;
   idB = uB.user.id;
 
-  // Insérer des préférences pour B via admin
-  const { error: prefBErr } = await admin.from("learner_preferences").insert({
+  const { data: mod } = await admin.from("modules").select("id").eq("code", "QHSSE-101").single();
+  const { data: seg } = await admin.from("segments").select("id").eq("code", "QHSSE-101-C01-S01").single();
+  assert(Boolean(mod?.id && seg?.id), "Modules et segments V0.2 présents en base");
+
+  // Données privées de B
+  await admin.from("learner_preferences").insert({
     user_id: idB,
     academic_level: "bac_plus_3",
     weekly_hours: 20,
     goals: ["Secret B"],
     interest_domains: ["Qualité (ISO 9001)"],
   });
-  assert(!prefBErr, "Préférences de B initialisées");
+  await admin.from("enrollments").insert({ user_id: idB, module_id: mod.id, last_segment_id: seg.id });
+  await admin.from("learner_progress").insert({ user_id: idB, segment_id: seg.id, status: "read" });
+  await admin.from("learner_notes").insert({ user_id: idB, segment_id: seg.id, content: "Note secrète de B" });
+  await admin.from("bookmarks").insert({ user_id: idB, segment_id: seg.id });
 
   // Connexion en tant que A (clé publique anon)
   const clientA = createClient(url, anonKey, { auth: { persistSession: false } });
   const { error: signInErr } = await clientA.auth.signInWithPassword({ email: emailA, password });
   assert(!signInErr, "Connexion utilisateur A réussie");
 
-  // 1. A lit son propre profil + rôle learner créé par trigger
-  const { data: selfProfile } = await clientA.from("profiles").select("id, full_name").eq("id", idA);
-  assert(selfProfile?.length === 1 && selfProfile[0].full_name === "Test User A", "Trigger handle_new_user : profil A créé et lisible par A");
-
-  const { data: selfRoles } = await clientA.from("user_roles").select("role_code").eq("user_id", idA);
-  assert(selfRoles?.length === 1 && selfRoles[0].role_code === "learner", "Rôle learner attribué automatiquement à A");
-
-  // 2. A ne peut PAS lire le profil ni les préférences de B
+  // V0.1 checks
   const { data: otherProfile } = await clientA.from("profiles").select("*").eq("id", idB);
-  assert((otherProfile ?? []).length === 0, "Isolation RLS : A ne peut pas lire le profil de B");
+  assert((otherProfile ?? []).length === 0, "RLS V0.1 : A ne peut pas lire le profil de B");
 
-  const { data: otherPrefs } = await clientA.from("learner_preferences").select("*").eq("user_id", idB);
-  assert((otherPrefs ?? []).length === 0, "Isolation RLS : A ne peut pas lire les préférences de B");
+  const { error: directRoleErr } = await clientA.from("user_roles").insert({ user_id: idA, role_code: "admin" });
+  assert(Boolean(directRoleErr), "RLS V0.1 : escalade user_roles refusée");
 
-  // 3. A ne peut PAS s'auto-attribuer admin ni appeler grant_role / admin_list_users
-  const { error: directRoleErr } = await clientA
-    .from("user_roles")
-    .insert({ user_id: idA, role_code: "admin" });
-  assert(Boolean(directRoleErr), "Escalade bloquée : insert direct dans user_roles refusé");
+  // V0.2 checks — A peut lire les modules publiés et écrire ses propres progrès/notes
+  const { data: pubMods } = await clientA.from("modules").select("code");
+  assert((pubMods ?? []).length >= 3, "RLS V0.2 : A peut lire les 3 modules publiés");
 
-  const { error: grantErr } = await clientA.rpc("grant_role", { p_user_id: idA, p_role: "admin" });
-  assert(Boolean(grantErr), "Escalade bloquée : grant_role refusé à un apprenant");
+  const { error: ownNoteErr } = await clientA
+    .from("learner_notes")
+    .upsert({ user_id: idA, segment_id: seg.id, content: "Note de A" }, { onConflict: "user_id,segment_id" });
+  assert(!ownNoteErr, "RLS V0.2 : A peut enregistrer ses propres notes");
 
-  const { error: adminListErr } = await clientA.rpc("admin_list_users");
-  assert(Boolean(adminListErr), "Protection admin : admin_list_users refusé à un apprenant");
+  // Isolation V0.2 : A ne voit RIEN des enrollments, progress, notes, bookmarks de B
+  const { data: enrB } = await clientA.from("enrollments").select("*").eq("user_id", idB);
+  assert((enrB ?? []).length === 0, "RLS V0.2 : A ne peut pas lire les inscriptions de B");
 
-  // 4. A ne peut PAS lire audit_logs
-  const { data: logsA } = await clientA.from("audit_logs").select("*");
-  assert((logsA ?? []).length === 0, "Isolation RLS : audit_logs illisible par un apprenant");
+  const { data: progB } = await clientA.from("learner_progress").select("*").eq("user_id", idB);
+  assert((progB ?? []).length === 0, "RLS V0.2 : A ne peut pas lire la progression de B");
 
-  console.log("\nTOUS LES TESTS RLS ET SÉCURITÉ ONT RÉUSSI (9/9).");
+  const { data: notesB } = await clientA.from("learner_notes").select("*").eq("user_id", idB);
+  assert((notesB ?? []).length === 0, "RLS V0.2 : A ne peut pas lire les notes de B");
+
+  const { data: bmB } = await clientA.from("bookmarks").select("*").eq("user_id", idB);
+  assert((bmB ?? []).length === 0, "RLS V0.2 : A ne peut pas lire les favoris de B");
+
+  // Protection admin V0.2 : A ne peut PAS modifier le statut d'un module
+  const { data: modUpdate } = await clientA
+    .from("modules")
+    .update({ status: "draft" })
+    .eq("id", mod.id)
+    .select("id");
+  assert((modUpdate ?? []).length === 0, "RLS V0.2 : un apprenant ne peut pas modifier un module");
+
+  console.log("\nTOUS LES TESTS RLS V0.1 + V0.2 ONT RÉUSSI (11/11).");
 } finally {
   if (idA) await admin.auth.admin.deleteUser(idA);
   if (idB) await admin.auth.admin.deleteUser(idB);

@@ -1,92 +1,93 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BookOpen, Clock, ShieldCheck } from "lucide-react";
+import { listPublishedModules } from "@/features/catalog/queries";
 import { Badge, Card } from "@/components/ui/primitives";
+import { buttonVariants } from "@/components/ui/button";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Catalogue des parcours",
 };
 
-const LEVELS = [
-  {
-    code: "N1",
-    title: "Niveau 1 — Fondamentaux QHSSE",
-    note: "Niveau interne inspiré L1 · Volume indicatif : 400 h",
-    status: "3 modules exemplaires prévus en V0.2",
-    topics:
-      "Introduction au QHSSE, dangers/risques/prévention, fondamentaux SST, chimie, physique, biologie humaine, maths/statistiques, qualité, environnement, droit du travail.",
-  },
-  {
-    code: "N2",
-    title: "Niveau 2 — Technicien QHSSE",
-    note: "Niveau interne inspiré L2 · Volume indicatif : 400 h",
-    status: "Prévu en V2.1",
-    topics:
-      "Évaluation des risques, hygiène industrielle, toxicologie, métrologie, ergonomie, risques chimiques/biologiques/électriques/mécaniques, incendie, déchets.",
-  },
-  {
-    code: "N3",
-    title: "Niveau 3 — Chargé QHSSE",
-    note: "Niveau interne inspiré L3 · Volume indicatif : 400 h",
-    status: "Prévu en V2.2",
-    topics:
-      "ISO 9001, ISO 14001, ISO 45001, systèmes intégrés, arbre des causes, HIRA, JSA, AMDEC, audit interne, veille réglementaire, indicateurs.",
-  },
-  {
-    code: "N4",
-    title: "Niveau 4 — Manager QHSSE",
-    note: "Niveau interne inspiré M1 · Volume indicatif : 350 h",
-    status: "Prévu en V3.1",
-    topics:
-      "Management stratégique, leadership, culture de sécurité, ISO 31000, ISO 19011, sous-traitants, RPS, gestion de crise, RSE.",
-  },
-  {
-    code: "N5",
-    title: "Niveau 5 — Expertise QHSSE avancée",
-    note: "Niveau interne inspiré M2 · Volume indicatif : 350 h",
-    status: "Prévu en V3.2",
-    topics:
-      "Sécurité des procédés, HAZOP, HAZID, Bow-Tie, LOPA, ATEX, risques industriels majeurs, modélisation, méthodologie de recherche.",
-  },
-  {
-    code: "N6",
-    title: "Niveau 6 — Préparation aux qualifications internationales",
-    note: "Préparation indépendante (non agréée) · Volume indicatif : 300 h",
-    status: "Prévu en V4.x",
-    topics: "Préparation NEBOSH IGC, NEBOSH Level 6 International Diploma, IOSH Managing Safely, audit ISO.",
-  },
-  {
-    code: "N7",
-    title: "Niveau 7 — Expertise professionnelle et conseil",
-    note: "Ne se substitue pas à l'expérience terrain · Volume indicatif : 200 h",
-    status: "Prévu en V5.1",
-    topics: "Conseil QHSSE, diagnostic organisationnel, audit complexe, management multisite, gestion de crise.",
-  },
+const UPCOMING_LEVELS = [
+  { code: "N2", title: "Niveau 2 — Technicien QHSSE (L2 interne)", status: "Prévu en V2.1" },
+  { code: "N3", title: "Niveau 3 — Chargé QHSSE (L3 interne)", status: "Prévu en V2.2" },
+  { code: "N4", title: "Niveau 4 — Manager QHSSE (M1 interne)", status: "Prévu en V3.1" },
+  { code: "N5", title: "Niveau 5 — Expertise QHSSE avancée (M2 interne)", status: "Prévu en V3.2" },
+  { code: "N6", title: "Niveau 6 — Préparation NEBOSH / IOSH / ISO (non agréée)", status: "Prévu en V4.x" },
+  { code: "N7", title: "Niveau 7 — Expertise professionnelle et conseil", status: "Prévu en V5.1" },
 ];
 
-export default function CataloguePage() {
+export default async function CataloguePage() {
+  const publishedModules = await listPublishedModules();
+
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
       <div className="space-y-3">
-        <Badge tone="warning">Catalogue dynamique prévu en V0.2</Badge>
+        <Badge tone="success">V0.2 — 3 modules académiques disponibles</Badge>
         <h1 className="text-3xl font-bold tracking-tight">Catalogue des parcours</h1>
-        <p className="text-sm text-muted-foreground max-w-3xl">
-          Aperçu de l&apos;architecture académique interne (volume indicatif total configurable : 2 400 h).
-          Aucun module n&apos;est encore ouvert à l&apos;inscription en V0.1 : les trois premiers modules
-          exemplaires du Niveau 1 seront livrés en V0.2.
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Les trois premiers modules exemplaires du Niveau 1 (Fondamentaux QHSSE) sont ouverts à
+          l&apos;étude dans votre espace apprenant. Les modules incomplets des niveaux ultérieurs ne sont
+          pas présentés comme disponibles.
         </p>
       </div>
 
-      <div className="grid gap-4">
-        {LEVELS.map((lvl) => (
-          <Card key={lvl.code} className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold">{lvl.title}</h2>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold">Niveau 1 — Fondamentaux QHSSE (modules publiés)</h2>
+          <Badge tone="primary">Niveau pédagogique interne inspiré L1</Badge>
+        </div>
+
+        <div className="grid gap-4">
+          {publishedModules.map((mod) => (
+            <Card key={mod.id} className="space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-primary">{mod.code}</span>
+                    <Badge tone="success">Publié · v{mod.version}</Badge>
+                    <Badge tone="neutral">Confiance {mod.confidence_level}</Badge>
+                  </div>
+                  <h3 className="text-lg font-semibold">{mod.title}</h3>
+                </div>
+                <Link
+                  href={`/espace/formations/${mod.code}`}
+                  className={buttonVariants({ size: "sm" })}
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  Ouvrir le module
+                </Link>
+              </div>
+              <p className="text-sm text-muted-foreground">{mod.summary}</p>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Durée estimative : {mod.estimated_hours} h
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {mod.learning_objectives.length} objectifs pédagogiques (Bloom)
+                </span>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3 border-t border-border pt-8">
+        <h2 className="text-lg font-semibold">Niveaux ultérieurs (en préparation)</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {UPCOMING_LEVELS.map((lvl) => (
+            <Card key={lvl.code} className="flex items-center justify-between gap-2 p-4">
+              <span className="text-sm font-medium">{lvl.title}</span>
               <Badge tone="neutral">{lvl.status}</Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">{lvl.note}</p>
-            <p className="text-sm text-muted-foreground">{lvl.topics}</p>
-          </Card>
-        ))}
-      </div>
+            </Card>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -2,7 +2,19 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V0.1 Fondations techniques et authentification (en cours — 2026-12-20)
+## [Non publié] — V0.2 Premiers enseignements académiques (en attente de validation — 2026-12-22)
+### Ajouté
+- Migration SQL `20261222090000_curriculum_and_learning.sql` (structure académique, références, ressources, glossaire, gouvernance éditoriale, inscriptions, progression, notes personnelles, favoris, RLS).
+- Format de contenu structuré validé par Zod (`src/features/reader/content-schema.ts`, ADR-004).
+- Trois modules académiques exemplaires du Niveau 1 entièrement rédigés, sourcés et peuplés en base (`scripts/seed-v02.ts`) :
+  - `QHSSE-101` — Introduction générale au QHSSE (8 chapitres) ;
+  - `QHSSE-102` — Dangers, risques et principes de prévention (10 chapitres) ;
+  - `QHSSE-103` — Fondamentaux de la santé et sécurité au travail (10 chapitres).
+- Catalogue dynamique (`/catalogue`), espace Mes formations avec inscription et barre de progression, lecteur de cours confortable (`/espace/formations/[moduleCode]/[segmentCode]`), reprise automatique de la lecture, favoris, notes personnelles, glossaire bilingue FR/EN (`/espace/glossaire`) et bibliographie vérifiable.
+- Administration des contenus (`/admin/contenus`) avec changement de statut journalisé.
+- Tests unitaires V0.2 et tests d'isolation RLS V0.1+V0.2 sur Supabase staging (11/11).
+
+## [0.1.0] — V0.1 Fondations techniques et authentification (2026-12-20)
 ### Ajouté
 - Application Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, mode clair/sombre, polices Inter et Source Serif 4.
 - Migration SQL `20261220090000_identity.sql` (7 tables, RLS, fonctions sécurisées de rôles et journalisation) et script manuel `bootstrap_super_admin.sql`.

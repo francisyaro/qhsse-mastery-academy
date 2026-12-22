@@ -32,7 +32,7 @@ export default function HomePage() {
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="max-w-3xl space-y-6">
-            <Badge tone="primary">Version V0.1 — Fondations &amp; authentification</Badge>
+            <Badge tone="success">Version V0.2 — Premiers enseignements académiques</Badge>
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
               De l&apos;apprentissage à l&apos;expertise professionnelle en QHSSE.
             </h1>
@@ -74,10 +74,11 @@ export default function HomePage() {
               <div className="space-y-2 text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">Transparence sur l&apos;état actuel</p>
                 <p>
-                  En version <strong>V0.1</strong>, vous pouvez créer un compte, définir votre parcours
-                  d&apos;accueil et accéder à votre espace personnel. Les trois premiers modules académiques
-                  seront publiés en <strong>V0.2</strong>, le moteur d&apos;évaluation en{" "}
-                  <strong>V0.3</strong> et les certificats internes en <strong>V0.4</strong>.
+                  En version <strong>V0.2</strong>, les trois premiers modules académiques du Niveau 1
+                  (28 chapitres, exercices d&apos;application, glossaire et références vérifiables) sont
+                  ouverts à l&apos;étude avec lecteur de cours, progression, notes et favoris. Le moteur
+                  d&apos;évaluation autonome arrivera en <strong>V0.3</strong> et les certificats
+                  internes en <strong>V0.4</strong>.
                 </p>
               </div>
             </div>
