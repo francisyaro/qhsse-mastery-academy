@@ -123,7 +123,7 @@ export default async function FormationsPage() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">
-          Parcours Niveau 1 complet — 2 semestres, 6 UE ({modules.length} modules)
+          Parcours Niveaux 1, 2 &amp; 3 publiés ({modules.length} modules)
         </h2>
         <div className="grid gap-4">
           {modules.map((mod) => {

@@ -12,8 +12,6 @@ export const metadata: Metadata = {
 };
 
 const UPCOMING_LEVELS = [
-  { code: "N2", title: "Niveau 2 — Technicien QHSSE (L2 interne)", status: "Prévu en V2.1" },
-  { code: "N3", title: "Niveau 3 — Chargé QHSSE (L3 interne)", status: "Prévu en V2.2" },
   { code: "N4", title: "Niveau 4 — Manager QHSSE (M1 interne)", status: "Prévu en V3.1" },
   { code: "N5", title: "Niveau 5 — Expertise QHSSE avancée (M2 interne)", status: "Prévu en V3.2" },
   { code: "N6", title: "Niveau 6 — Préparation NEBOSH / IOSH / ISO (non agréée)", status: "Prévu en V4.x" },
@@ -26,19 +24,23 @@ export default async function CataloguePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
       <div className="space-y-3">
-        <Badge tone="success">V1.0 — Parcours Niveau 1 complet (15 modules, 2 semestres, 6 UE)</Badge>
+        <Badge tone="success">
+          V2.4 — Niveaux 1, 2 et 3 ouverts ({publishedModules.length} modules + ateliers pro)
+        </Badge>
         <h1 className="text-3xl font-bold tracking-tight">Catalogue des parcours</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Le Niveau 1 (Fondamentaux QHSSE) est intégralement ouvert à l&apos;étude avec 15 modules,
-          leurs évaluations, les examens semestriels, l&apos;examen final de niveau et le certificat
-          interne de réussite. Les niveaux N2–N7 restent en préparation.
+          Les parcours internes Niveau 1 (Fondamentaux), Niveau 2 (Technicien QHSSE) et Niveau 3
+          (Chargé QHSSE) sont publiés avec leurs évaluations, examens de niveau, certificats
+          internes et ateliers professionnels numériques. Les niveaux N4–N7 restent en préparation.
         </p>
       </div>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">Niveau 1 — Fondamentaux QHSSE (modules publiés)</h2>
-          <Badge tone="primary">Niveau pédagogique interne inspiré L1</Badge>
+          <h2 className="text-xl font-semibold">
+            Niveaux 1, 2 &amp; 3 — Modules publiés ({publishedModules.length})
+          </h2>
+          <Badge tone="primary">Niveaux pédagogiques internes L1 → L3</Badge>
         </div>
 
         <div className="grid gap-4">

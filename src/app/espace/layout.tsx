@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
   User,
+  Wrench,
 } from "lucide-react";
 import { isAdminRole, requireAuthenticatedUser } from "@/lib/auth/session";
 import { signOutAction } from "@/features/auth/actions";
@@ -24,6 +25,7 @@ export const dynamic = "force-dynamic";
 const LEARNER_NAV = [
   { href: "/espace", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/espace/formations", label: "Mes formations", icon: BookOpen },
+  { href: "/espace/ateliers", label: "Ateliers pro", icon: Wrench },
   { href: "/espace/planificateur", label: "Planificateur", icon: Calendar },
   { href: "/espace/revisions", label: "Révisions SM-2", icon: Layers },
   { href: "/espace/tuteur", label: "Tuteur IA", icon: Sparkles },

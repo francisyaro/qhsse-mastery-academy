@@ -2,7 +2,16 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V1.0 Parcours Licence 1 complet (en attente de validation — 2026-12-22)
+## [Non publié] — V2.0 (V2.1–V2.4) Parcours Licence 2 & Licence 3 + Ateliers professionnels (en attente de validation — 2026-12-22)
+### Ajouté
+- Migration SQL `20261222150000_workshops_and_v2.sql` : table `professional_workshops` isolée par RLS.
+- **V2.1 — Niveau 2 (Technicien QHSSE)** : 6 modules opérationnels (`QHSSE-201` à `QHSSE-206`), évaluations et `EXAM-N2-FINAL` (débloquant le Certificat interne Niveau 2).
+- **V2.2 — Niveau 3 (Chargé QHSSE)** : 6 modules opérationnels (`QHSSE-301` à `QHSSE-306` : SMI ISO 9001/14001/45001, HIRA/JSA/AMDEC, arbre des causes, audit interne, coactivité/urgence, indicateurs & projet de fin de niveau), évaluations et `EXAM-N3-FINAL`.
+- **V2.3 — Ateliers professionnels numériques (`/espace/ateliers`)** : matrice de risques initiale/résiduelle, constructeur d'arbre des causes, rapport d'inspection & plan d'action, calculateurs TF/TG, indice VLEP cumulé et IPR AMDEC, préparation d'audit interne & non-conformité, avec sauvegarde persistante par utilisateur.
+- **V2.4 — Projet multidisciplinaire de fin de niveau 3** intégré à `QHSSE-306` (*Industries Agro-Énergie du Sahel*, données fictives identifiées).
+- Tests unitaires (22 tests Vitest) et tests live Supabase V2.0 (27 modules publiés, examens N1/N2/N3, isolation RLS des ateliers).
+
+## [1.0.0] — V1.0 Parcours Licence 1 complet (2026-12-22)
 ### Ajouté
 - Migration SQL `20261222130000_level1_exams_and_certificates.sql` : portée `semester` et `level` pour les évaluations, émission idempotente côté serveur `issue_level_certificate` (code `QMA-N1-...`).
 - Finalisation complète du **Niveau 1 — Fondamentaux QHSSE** (2 semestres, 6 UE, 15 modules publiés `QHSSE-101` à `QHSSE-115` couvrant sciences fondamentales, méthodologie, communication, qualité, environnement, droit du travail, hygiène industrielle et projet de synthèse).
