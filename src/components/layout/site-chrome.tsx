@@ -117,7 +117,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-8 border-t border-border pt-6 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} QHSSE Mastery Academy — Version V0.2 (premiers enseignements académiques).
+          © {new Date().getFullYear()} QHSSE Mastery Academy — Version V0.3 (évaluations automatiques côté serveur).
         </div>
       </div>
     </footer>

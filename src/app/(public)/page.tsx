@@ -32,7 +32,7 @@ export default function HomePage() {
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="max-w-3xl space-y-6">
-            <Badge tone="success">Version V0.2 — Premiers enseignements académiques</Badge>
+            <Badge tone="success">Version V0.3 — Évaluations &amp; corrections automatiques</Badge>
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
               De l&apos;apprentissage à l&apos;expertise professionnelle en QHSSE.
             </h1>

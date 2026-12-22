@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Bookmark, CheckCircle2, Clock, ExternalLink } from "lucide-react";
+import { ArrowRight, Bookmark, CheckCircle2, Clock, ExternalLink, FileCheck2 } from "lucide-react";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { getModuleWithOutline } from "@/features/reader/queries";
+import { listAssessmentsForModule } from "@/features/assessment/queries";
 import { enrollInModuleAction } from "@/features/catalog/actions";
 import { BLOOM_LABELS, computeCompletionPercent } from "@/features/reader/content-schema";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Alert, Badge, Card } from "@/components/ui/primitives";
+import { Badge, Card } from "@/components/ui/primitives";
 
 export const metadata: Metadata = { title: "Module" };
 
@@ -27,6 +28,8 @@ export default async function ModuleOverviewPage({
   const data = await getModuleWithOutline(moduleCode, ctx.userId);
 
   if (!data) notFound();
+
+  const assessments = await listAssessmentsForModule(data.module.id, ctx.userId);
 
   const totalSegments = data.flatSegments.length;
   const readSegments = data.flatSegments.filter(
@@ -92,11 +95,45 @@ export default async function ModuleOverviewPage({
         </div>
       </Card>
 
-      <Alert tone="info">
-        <strong>Rappel pédagogique :</strong> la lecture des segments enregistre votre progression en
-        V0.2, mais la validation de maîtrise (seuil interne 80 %) et les examens de module seront
-        activés en <strong>V0.3</strong>.
-      </Alert>
+      {assessments.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Évaluations du module (correction côté serveur)</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {assessments.map((a) => (
+              <Card key={a.id} className="flex flex-col justify-between gap-3 p-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={a.scope === "module" ? "primary" : "neutral"}>
+                      {a.scope === "module" ? "Examen final" : "Évaluation segment"}
+                    </Badge>
+                    <Badge tone={a.passed ? "success" : "warning"}>
+                      {a.passed
+                        ? `Validé (${Math.round((a.bestScoreRatio ?? 0) * 100)} %)`
+                        : a.attemptsCount > 0
+                          ? `Meilleur score : ${Math.round((a.bestScoreRatio ?? 0) * 100)} %`
+                          : `Seuil interne : ${Math.round(a.pass_threshold * 100)} %`}
+                    </Badge>
+                  </div>
+                  <h3 className="text-sm font-semibold">{a.title}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {a.question_count} questions
+                    {a.time_limit_minutes ? ` · ${a.time_limit_minutes} min` : ""}
+                  </p>
+                </div>
+                <div>
+                  <Link
+                    href={`/espace/evaluations/${a.code}`}
+                    className={buttonVariants({ variant: a.passed ? "outline" : "default", size: "sm" })}
+                  >
+                    <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {a.passed ? "Voir mes résultats" : "Passer l'évaluation"}
+                  </Link>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

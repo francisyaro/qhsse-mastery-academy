@@ -2,7 +2,15 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V0.2 Premiers enseignements académiques (en attente de validation — 2026-12-22)
+## [Non publié] — V0.3 Évaluations et corrections automatiques (en attente de validation — 2026-12-22)
+### Ajouté
+- Migration SQL `20261222100000_assessments.sql` : banques de questions, versions immuables, table séparée `question_answer_keys` inaccessible aux apprenants, évaluations, tentatives verrouillées, réponses corrigées, `security_events`, notation déterministe serveur (`grade_question_answer`, `start_assessment_attempt`, `submit_assessment_attempt`).
+- 26 questions objectives sourcées (9 types : choix unique/multiples, vrai/faux, classement, association, texte à compléter, numérique avec tolérance, identification de dangers, matrice de risques 4×4) et 6 évaluations opérationnelles pour `QHSSE-101`, `QHSSE-102` et `QHSSE-103` (`scripts/seed-v03.ts`).
+- Interface d'évaluation (`/espace/evaluations/[assessmentCode]` et `/tentative/[attemptId]`) avec chronomètre, correction détaillée post-soumission, plan de remédiation ciblé et sélection renouvelée des questions.
+- Page Mes résultats (`/espace/resultats`) reliée à l'historique réel et statistiques individuelles.
+- Tests unitaires (13 tests) et tests de sécurité/RLS en réel sur Supabase staging (9/9 assertions).
+
+## [0.2.0] — V0.2 Premiers enseignements académiques (2026-12-22)
 ### Ajouté
 - Migration SQL `20261222090000_curriculum_and_learning.sql` (structure académique, références, ressources, glossaire, gouvernance éditoriale, inscriptions, progression, notes personnelles, favoris, RLS).
 - Format de contenu structuré validé par Zod (`src/features/reader/content-schema.ts`, ADR-004).
