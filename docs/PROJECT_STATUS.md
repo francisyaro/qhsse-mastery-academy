@@ -15,7 +15,7 @@
 - `npm.cmd run test` : **RÉUSSI** (8 fichiers, 20 tests).
 - `npm.cmd run build` : **RÉUSSI**.
 - `node scripts/verify-rls.mjs` (Supabase staging réel) : **RÉUSSI** (5/5 assertions V1.0 : 15 modules publiés, blocage avant `EXAM-N1-FINAL`, réussite serveur 12/12, émission idempotente `QMA-N1-...`, vérification anonyme).
-- `npm.cmd run test:e2e` (Playwright navigateur) : **NON EXÉCUTÉ** (navigateurs Playwright non installés).
+- `npm.cmd run test:e2e` (Playwright dans Google Chrome réel contre build prod + Supabase staging) : **RÉUSSI (6/6 en 44,6 s)** — pages publiques, redirections `/espace` & `/admin`, catalogue 15 modules, connexion, onboarding 38 h / 2 400 h, lecteur + notes + favoris + marquage lu, tuteur RAG vérifié, révisions SM-2, planificateur 72 sem., blocage `/admin`, évaluation + correction serveur, résultats et passeport.
 
 ## Prochaine tâche prioritaire
 Obtenir la validation utilisateur de V1.0 → poser le tag `v1.0.0` → ouvrir **V2.0 (Parcours Licence 2 & Licence 3 + Ateliers professionnels numériques)** selon la feuille de route.
