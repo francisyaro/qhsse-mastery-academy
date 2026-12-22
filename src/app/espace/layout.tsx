@@ -3,11 +3,15 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Calendar,
+  FilePenLine,
+  Layers,
   LayoutDashboard,
   LogOut,
   Settings,
   Shield,
   ShieldCheck,
+  Sparkles,
   User,
 } from "lucide-react";
 import { isAdminRole, requireAuthenticatedUser } from "@/lib/auth/session";
@@ -20,6 +24,10 @@ export const dynamic = "force-dynamic";
 const LEARNER_NAV = [
   { href: "/espace", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/espace/formations", label: "Mes formations", icon: BookOpen },
+  { href: "/espace/planificateur", label: "Planificateur", icon: Calendar },
+  { href: "/espace/revisions", label: "Révisions SM-2", icon: Layers },
+  { href: "/espace/tuteur", label: "Tuteur IA", icon: Sparkles },
+  { href: "/espace/exercices-ouverts", label: "Exercices ouverts", icon: FilePenLine },
   { href: "/espace/glossaire", label: "Glossaire", icon: BookOpen },
   { href: "/espace/resultats", label: "Mes résultats", icon: BarChart3 },
   { href: "/espace/passeport", label: "Passeport compétences", icon: ShieldCheck },

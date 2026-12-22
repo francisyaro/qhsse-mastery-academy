@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Award, BookOpen, FileText, LayoutDashboard, Shield, Users } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, Cpu, FileText, LayoutDashboard, Shield, Users } from "lucide-react";
 import { requireAdminUser } from "@/lib/auth/session";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/primitives";
@@ -10,6 +10,7 @@ const ADMIN_NAV = [
   { href: "/admin", label: "Vue générale", icon: LayoutDashboard },
   { href: "/admin/contenus", label: "Contenus pédagogiques", icon: BookOpen },
   { href: "/admin/certificats", label: "Certificats internes", icon: Award },
+  { href: "/admin/ia", label: "IA & coûts", icon: Cpu },
   { href: "/admin/utilisateurs", label: "Utilisateurs & rôles", icon: Users },
   { href: "/admin/journal", label: "Journal d'audit", icon: FileText },
 ];

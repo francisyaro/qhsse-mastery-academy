@@ -1,10 +1,10 @@
 # Passation de session
 
-## Session 2026-12-22 — V0.4 Certificats internes et passeport de compétences
+## Session 2026-12-22 — V0.5 Intelligence artificielle et apprentissage adaptatif
 - **Travail effectué** :
-  - Tag `v0.3.0` posé et poussé.
-  - Migration `20261222110000_competencies_and_certificates.sql` appliquée sur Supabase staging (`cxizfcmxfzeikkgcylsk`).
-  - Peuplement du référentiel de 8 compétences et 4 liens de prérequis (`scripts/seed-v04.ts`).
-  - Implémentation du générateur PDF + QR code (`pdf-lib`, `qrcode`), de `/api/certificates/[publicCode]/pdf`, de `/verifier` + `/verifier/[publicCode]`, de `/espace/certificats`, de `/espace/passeport` et de `/admin/certificats`.
-  - Validation complète (`typecheck`, `lint`, `vitest` 15/15, `verify-rls.mjs` 7/7, `build`, push GitHub, déploiement Preview Vercel).
-- **Prochaine étape** : après validation utilisateur, poser `v0.4.0` et valider les choix de fournisseur/budget IA pour V0.5 (couche d'abstraction multi-fournisseurs + repli sans IA).
+  - Tag `v0.4.0` posé et poussé.
+  - Migration `20261222120000_ai_and_adaptive.sql` appliquée sur Supabase staging (`cxizfcmxfzeikkgcylsk`).
+  - Peuplement du corpus RAG vérifié (40 extraits), de 3 grilles de correction ouverte et de 12 flashcards SM-2 (`scripts/seed-v05.ts`).
+  - Implémentation de la couche IA multi-fournisseurs (`src/lib/ai/`) avec repli déterministe 0 €, quotas, cache, anti-injection, verrouillage pendant examen, tuteur socratique, exercices ouverts, révisions SM-2, planificateur 2 400 h / 38 h et tableau de supervision `/admin/ia`.
+  - Validation complète (`typecheck`, `lint`, `vitest` 18/18, `verify-rls.mjs` 6/6, `build`, push GitHub, déploiement Preview Vercel).
+- **Prochaine étape** : après validation utilisateur, poser `v0.5.0` et lancer **V1.0 — Parcours Licence 1 complet**.

@@ -2,7 +2,15 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V0.4 Certificats et passeport de compétences (en attente de validation — 2026-12-22)
+## [Non publié] — V0.5 Intelligence artificielle et apprentissage adaptatif (en attente de validation — 2026-12-22)
+### Ajouté
+- Migration SQL `20261222120000_ai_and_adaptive.sql` (11 tables : routeur/quotas/cache/logs IA, corpus RAG vérifié, grilles et résultats de correction ouverte, flashcards et planning SM-2, recommandations adaptatives, RLS sur toutes les tables).
+- Couche d'abstraction multi-fournisseurs (`src/lib/ai/`) compatible OpenAI, Google Gemini, Anthropic Claude, modèles open source (OpenAI-compatible) et **mode de secours déterministe local (0 €)**, avec cache, quotas, journalisation des coûts, protection contre les injections de prompts et verrouillage automatique pendant une évaluation en cours.
+- Corpus RAG vérifié (40 extraits sourcés), 3 grilles de correction ouverte (avec seuil de confiance 75 % bloquant toute validation automatique en cas de faible confiance) et 12 cartes SM-2 peuplés via `scripts/seed-v05.ts`.
+- Pages `/espace/tuteur`, `/espace/exercices-ouverts`, `/espace/revisions` (SM-2), `/espace/planificateur` (parcours configurable 2 400 h / 38 h par semaine, révisions 20 %, consolidation) et `/admin/ia` (supervision des coûts et kill-switch).
+- Tests unitaires (18 tests Vitest) et tests de sécurité/RLS V0.5 en réel sur Supabase staging (6/6 assertions).
+
+## [0.4.0] — V0.4 Certificats et passeport de compétences (2026-12-22)
 ### Ajouté
 - Migration SQL `20261222110000_competencies_and_certificates.sql` : référentiel de compétences, prérequis, suivi de maîtrise apprenant (les compétences `field_required` ne sont jamais validées par la plateforme seule), certificats internes idempotents côté serveur, vérifications publiques à données minimales et révocations traçables.
 - Peuplement du référentiel de 8 compétences et 4 liens de prérequis (`scripts/seed-v04.ts`).
