@@ -45,6 +45,36 @@ export async function issueModuleCertificateAction(
   return { success: "Certificat interne généré et enregistré côté serveur." };
 }
 
+const issueLevelSchema = z.object({
+  levelId: z.string().uuid(),
+  showNamePublicly: z.boolean().default(false),
+});
+
+export async function issueLevelCertificateAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAuthenticatedUser();
+  const parsed = issueLevelSchema.safeParse({
+    levelId: formData.get("levelId"),
+    showNamePublicly: formData.get("showNamePublicly") === "on",
+  });
+
+  if (!parsed.success) return { error: "Paramètres invalides." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("issue_level_certificate", {
+    p_level_id: parsed.data.levelId,
+    p_show_learner_name: parsed.data.showNamePublicly,
+  });
+
+  if (error) return { error: `Émission impossible : ${error.message}` };
+
+  revalidatePath("/espace/certificats");
+  revalidatePath("/espace/passeport");
+  return { success: "Certificat interne de Niveau 1 généré côté serveur." };
+}
+
 export async function revokeCertificateAction(
   _prev: ActionResult,
   formData: FormData,

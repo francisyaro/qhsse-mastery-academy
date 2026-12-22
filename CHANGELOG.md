@@ -2,7 +2,15 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V0.5 Intelligence artificielle et apprentissage adaptatif (en attente de validation — 2026-12-22)
+## [Non publié] — V1.0 Parcours Licence 1 complet (en attente de validation — 2026-12-22)
+### Ajouté
+- Migration SQL `20261222130000_level1_exams_and_certificates.sql` : portée `semester` et `level` pour les évaluations, émission idempotente côté serveur `issue_level_certificate` (code `QMA-N1-...`).
+- Finalisation complète du **Niveau 1 — Fondamentaux QHSSE** (2 semestres, 6 UE, 15 modules publiés `QHSSE-101` à `QHSSE-115` couvrant sciences fondamentales, méthodologie, communication, qualité, environnement, droit du travail, hygiène industrielle et projet de synthèse).
+- 15 nouvelles questions objectives vérifiées, 12 examens finaux de modules complémentaires, 2 examens semestriels (`EXAM-N1-S1`, `EXAM-N1-S2`) et l'examen final de niveau (`EXAM-N1-FINAL`) peuplés via `scripts/seed-v10.ts` (+ indexation RAG vérifiée).
+- UI mise à jour pour les examens semestriels/final dans `/espace/formations`, le certificat interne de Niveau 1 dans `/espace/certificats` et le catalogue complet de 15 modules dans `/catalogue`.
+- Tests unitaires (20 tests Vitest) et tests live Supabase staging V1.0 (5/5 assertions : 15 modules publiés, `EXAM-N1-FINAL`, certificat Niveau 1 idempotent et vérifiable publiquement).
+
+## [0.5.0] — V0.5 Intelligence artificielle et apprentissage adaptatif (2026-12-22)
 ### Ajouté
 - Migration SQL `20261222120000_ai_and_adaptive.sql` (11 tables : routeur/quotas/cache/logs IA, corpus RAG vérifié, grilles et résultats de correction ouverte, flashcards et planning SM-2, recommandations adaptatives, RLS sur toutes les tables).
 - Couche d'abstraction multi-fournisseurs (`src/lib/ai/`) compatible OpenAI, Google Gemini, Anthropic Claude, modèles open source (OpenAI-compatible) et **mode de secours déterministe local (0 €)**, avec cache, quotas, journalisation des coûts, protection contre les injections de prompts et verrouillage automatique pendant une évaluation en cours.

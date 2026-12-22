@@ -26,12 +26,12 @@ export default async function CataloguePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
       <div className="space-y-3">
-        <Badge tone="success">V0.2 — 3 modules académiques disponibles</Badge>
+        <Badge tone="success">V1.0 — Parcours Niveau 1 complet (15 modules, 2 semestres, 6 UE)</Badge>
         <h1 className="text-3xl font-bold tracking-tight">Catalogue des parcours</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Les trois premiers modules exemplaires du Niveau 1 (Fondamentaux QHSSE) sont ouverts à
-          l&apos;étude dans votre espace apprenant. Les modules incomplets des niveaux ultérieurs ne sont
-          pas présentés comme disponibles.
+          Le Niveau 1 (Fondamentaux QHSSE) est intégralement ouvert à l&apos;étude avec 15 modules,
+          leurs évaluations, les examens semestriels, l&apos;examen final de niveau et le certificat
+          interne de réussite. Les niveaux N2–N7 restent en préparation.
         </p>
       </div>
 

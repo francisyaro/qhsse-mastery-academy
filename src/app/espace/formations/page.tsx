@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Clock } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, FileCheck2 } from "lucide-react";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { listLearnerEnrollments, listPublishedModules } from "@/features/catalog/queries";
+import { listLevelTransversalExams } from "@/features/assessment/queries";
 import { enrollInModuleAction } from "@/features/catalog/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/primitives";
@@ -11,9 +12,10 @@ export const metadata: Metadata = { title: "Mes formations" };
 
 export default async function FormationsPage() {
   const ctx = await requireAuthenticatedUser();
-  const [modules, enrollments] = await Promise.all([
+  const [modules, enrollments, levelExams] = await Promise.all([
     listPublishedModules(),
     listLearnerEnrollments(ctx.userId),
+    listLevelTransversalExams(ctx.userId),
   ]);
 
   const enrollmentByModuleId = new Map(enrollments.map((e) => [e.moduleId, e]));
@@ -79,8 +81,50 @@ export default async function FormationsPage() {
         </section>
       )}
 
+      {levelExams.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">
+            Examens semestriels et Examen final — Niveau 1
+          </h2>
+          <div className="grid gap-3 md:grid-cols-3">
+            {levelExams.map((ex) => (
+              <Card key={ex.id} className="flex flex-col justify-between gap-3 p-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge tone={ex.scope === "level" ? "primary" : "neutral"}>
+                      {ex.scope === "level" ? "Examen final Niveau 1" : "Examen semestriel"}
+                    </Badge>
+                    <Badge tone={ex.passed ? "success" : "warning"}>
+                      {ex.passed
+                        ? `Validé (${Math.round((ex.bestScoreRatio ?? 0) * 100)} %)`
+                        : "Seuil 80 %"}
+                    </Badge>
+                  </div>
+                  <h3 className="text-sm font-semibold">{ex.title}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {ex.question_count} questions · {ex.time_limit_minutes} min
+                  </p>
+                </div>
+                <Link
+                  href={`/espace/evaluations/${ex.code}`}
+                  className={buttonVariants({
+                    variant: ex.passed ? "outline" : "default",
+                    size: "sm",
+                  })}
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {ex.passed ? "Voir mes résultats" : "Passer l'examen"}
+                </Link>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Modules disponibles — Niveau 1 (UE01)</h2>
+        <h2 className="text-lg font-semibold">
+          Parcours Niveau 1 complet — 2 semestres, 6 UE ({modules.length} modules)
+        </h2>
         <div className="grid gap-4">
           {modules.map((mod) => {
             const enr = enrollmentByModuleId.get(mod.id);

@@ -4,6 +4,7 @@ import { Download, ExternalLink, ShieldCheck } from "lucide-react";
 import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { listLearnerCertificatesAndEligibility } from "@/features/certificates/queries";
 import { IssueCertificateForm } from "@/features/certificates/components/issue-certificate-form";
+import { IssueLevelCertificateForm } from "@/features/certificates/components/issue-level-certificate-form";
 import { formatDate } from "@/lib/utils";
 import { Alert, Badge, Card } from "@/components/ui/primitives";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,7 +13,8 @@ export const metadata: Metadata = { title: "Mes certificats" };
 
 export default async function MesCertificatsPage() {
   const ctx = await requireAuthenticatedUser();
-  const { certificates, eligibleModules } = await listLearnerCertificatesAndEligibility(ctx.userId);
+  const { certificates, eligibleModules, eligibleLevels } =
+    await listLearnerCertificatesAndEligibility(ctx.userId);
 
   return (
     <div className="space-y-6">
@@ -36,6 +38,32 @@ export default async function MesCertificatsPage() {
         QHSSE Mastery Academy. Ils ne constituent ni un diplôme universitaire ni une qualification
         NEBOSH, IOSH ou ISO.
       </Alert>
+
+      {/* Niveaux éligibles */}
+      {eligibleLevels.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold">Parcours de niveau validés</h2>
+          <div className="grid gap-3">
+            {eligibleLevels.map((el) => (
+              <Card key={el.levelId} className="space-y-3 border-primary/40 bg-primary/5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-xs font-semibold text-primary">
+                      {el.levelCode}
+                    </span>
+                    <h3 className="text-base font-semibold">{el.levelTitle} — Parcours complet</h3>
+                  </div>
+                  <Badge tone="success">Examen final Niveau 1 réussi</Badge>
+                </div>
+                <IssueLevelCertificateForm
+                  levelId={el.levelId}
+                  alreadyIssued={el.alreadyIssued}
+                />
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Modules éligibles */}
       {eligibleModules.length > 0 && (

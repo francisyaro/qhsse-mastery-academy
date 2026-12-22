@@ -5,8 +5,8 @@ import type { QuestionType, RemediationItem } from "./schemas";
 export interface AssessmentSummaryItem {
   id: string;
   code: string;
-  scope: "segment" | "chapter" | "module";
-  module_id: string;
+  scope: "segment" | "chapter" | "module" | "semester" | "level";
+  module_id: string | null;
   segment_id: string | null;
   title: string;
   description: string;
@@ -124,7 +124,9 @@ export async function getAssessmentWithHistory(assessmentCode: string, userId: s
   if (!assess) return null;
 
   const [{ data: mod }, { data: attempts }] = await Promise.all([
-    supabase.from("modules").select("code, title").eq("id", assess.module_id).maybeSingle(),
+    assess.module_id
+      ? supabase.from("modules").select("code, title").eq("id", assess.module_id).maybeSingle()
+      : Promise.resolve({ data: null }),
     supabase
       .from("assessment_attempts")
       .select("id, attempt_number, status, started_at, expires_at, submitted_at, score_raw, score_max, score_ratio, passed")
@@ -139,11 +141,57 @@ export async function getAssessmentWithHistory(assessmentCode: string, userId: s
 
   return {
     assessment: { ...assess, pass_threshold: Number(assess.pass_threshold) },
-    moduleCode: mod?.code ?? "",
-    moduleTitle: mod?.title ?? "",
+    moduleCode: mod?.code ?? "N1",
+    moduleTitle: mod?.title ?? "Niveau 1 — Fondamentaux QHSSE",
     attempts: attempts ?? [],
     activeAttemptId: activeAttempt?.id ?? null,
   };
+}
+
+export async function listLevelTransversalExams(userId: string): Promise<AssessmentSummaryItem[]> {
+  const supabase = await createClient();
+  const { data: assessments } = await supabase
+    .from("assessments")
+    .select(
+      "id, code, scope, module_id, segment_id, title, description, question_count, time_limit_minutes, pass_threshold",
+    )
+    .in("scope", ["semester", "level"])
+    .eq("status", "published")
+    .order("code");
+
+  if (!assessments || assessments.length === 0) return [];
+
+  const ids = assessments.map((a) => a.id);
+  const { data: attempts } = await supabase
+    .from("assessment_attempts")
+    .select("assessment_id, status, score_ratio, passed")
+    .eq("user_id", userId)
+    .in("assessment_id", ids);
+
+  const byAssess = new Map<string, { best: number | null; passed: boolean; count: number }>();
+  for (const att of attempts ?? []) {
+    const cur = byAssess.get(att.assessment_id) ?? { best: null, passed: false, count: 0 };
+    if (att.status === "submitted") {
+      cur.count++;
+      if (att.score_ratio !== null) {
+        const r = Number(att.score_ratio);
+        cur.best = cur.best === null ? r : Math.max(cur.best, r);
+      }
+      if (att.passed) cur.passed = true;
+    }
+    byAssess.set(att.assessment_id, cur);
+  }
+
+  return assessments.map((a) => {
+    const st = byAssess.get(a.id) ?? { best: null, passed: false, count: 0 };
+    return {
+      ...a,
+      pass_threshold: Number(a.pass_threshold),
+      bestScoreRatio: st.best,
+      passed: st.passed,
+      attemptsCount: st.count,
+    } as AssessmentSummaryItem;
+  });
 }
 
 export async function getAttemptView(attemptId: string, userId: string) {
@@ -167,13 +215,9 @@ export async function getAttemptView(attemptId: string, userId: string) {
 
   if (!assess) return null;
 
-  const { data: mod } = await supabase
-    .from("modules")
-    .select("code, title")
-    .eq("id", assess.module_id)
-    .maybeSingle();
-
-  if (!mod) return null;
+  const { data: mod } = assess.module_id
+    ? await supabase.from("modules").select("code, title").eq("id", assess.module_id).maybeSingle()
+    : { data: null };
 
   const versionIds = (att.question_version_ids ?? []) as string[];
   const { data: qvRows } =
@@ -258,8 +302,8 @@ export async function getAttemptView(attemptId: string, userId: string) {
       remediation_plan: (att.remediation_plan ?? []) as RemediationItem[],
     },
     assessment: { ...assess, pass_threshold: Number(assess.pass_threshold) },
-    moduleCode: mod.code,
-    moduleTitle: mod.title,
+    moduleCode: mod?.code ?? "N1",
+    moduleTitle: mod?.title ?? "Niveau 1 — Fondamentaux QHSSE",
     questions,
     gradedAnswers,
   };

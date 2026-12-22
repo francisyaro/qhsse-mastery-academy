@@ -1,23 +1,21 @@
 # État du projet
 
-- **Version actuelle** : V0.5 — Intelligence artificielle et apprentissage adaptatif (**livrée en préproduction, en attente de validation utilisateur avant tag `v0.5.0`**)
-- **Dernière version validée** : V0.4 (`v0.4.0`)
+- **Version actuelle** : V1.0 — Parcours Licence 1 complet (**livrée en préproduction, en attente de validation utilisateur avant tag `v1.0.0`**)
+- **Dernière version validée** : V0.5 (`v0.5.0`)
 - **Date** : 2026-12-22
 
-## Terminé (V0.5)
-- Tag `v0.4.0` posé et poussé sur GitHub.
-- Migration SQL `20261222120000_ai_and_adaptive.sql` appliquée sur `qhsse-mastery-academy-staging` (`cxizfcmxfzeikkgcylsk`).
-- Peuplement de 40 extraits RAG vérifiés, 3 grilles de correction ouverte et 12 cartes SM-2 (`scripts/seed-v05.ts`).
-- Couche IA indépendante du fournisseur (`src/lib/ai/`) avec adaptateurs OpenAI / Gemini / Anthropic / OpenAI-compatible + repli local déterministe (0 €), cache, quotas par utilisateur, protection contre les injections de prompts et verrouillage pendant un examen en cours.
-- Tuteur socratique (`/espace/tuteur`), correction ouverte à seuil de confiance (`/espace/exercices-ouverts`), répétition espacée SM-2 (`/espace/revisions`), planificateur personnel 2 400 h / 38 h (`/espace/planificateur`) et supervision des coûts IA (`/admin/ia`).
+## Terminé (V1.0)
+- Tag `v0.5.0` posé et poussé sur GitHub.
+- Migration SQL `20261222130000_level1_exams_and_certificates.sql` appliquée sur `qhsse-mastery-academy-staging` (`cxizfcmxfzeikkgcylsk`).
+- **Parcours Niveau 1 intégralement disponible** : 2 semestres (`N1-S1`, `N1-S2`), 6 unités d'enseignement (`UE01` à `UE06`), **15 modules publiés** (`QHSSE-101` à `QHSSE-115`), 16 références institutionnelles vérifiables, 41 questions objectives sourcées, 15 examens de modules, 2 examens semestriels (`EXAM-N1-S1`, `EXAM-N1-S2`), 1 examen final de niveau (`EXAM-N1-FINAL`) et le **Certificat interne de réussite — Niveau 1** (PDF + QR code vérifiable publiquement).
 
 ## Derniers tests (2026-12-22)
 - `npm.cmd run typecheck` : **RÉUSSI** (0 erreur).
 - `npm.cmd run lint` : **RÉUSSI** (0 erreur, 0 avertissement).
-- `npm.cmd run test` : **RÉUSSI** (7 fichiers, 18 tests dont SM-2, planificateur 2 400 h / 38 h, détection d'injections de prompts).
+- `npm.cmd run test` : **RÉUSSI** (8 fichiers, 20 tests).
 - `npm.cmd run build` : **RÉUSSI**.
-- `node scripts/verify-rls.mjs` (Supabase staging réel) : **RÉUSSI** (6/6 assertions V0.5 : accès RAG vérifié + flashcards, isolation conversations/messages/révisions A/B, blocage modification `ai_provider_settings`).
+- `node scripts/verify-rls.mjs` (Supabase staging réel) : **RÉUSSI** (5/5 assertions V1.0 : 15 modules publiés, blocage avant `EXAM-N1-FINAL`, réussite serveur 12/12, émission idempotente `QMA-N1-...`, vérification anonyme).
 - `npm.cmd run test:e2e` (Playwright navigateur) : **NON EXÉCUTÉ** (navigateurs Playwright non installés).
 
 ## Prochaine tâche prioritaire
-Obtenir la validation utilisateur de V0.5 → poser le tag `v0.5.0` → démarrer **V1.0 — Parcours Licence 1 complet** (finalisation des 2 semestres, 6 UE, modules manquants, évaluations, examens semestriels/final de niveau et certificat interne de niveau 1).
+Obtenir la validation utilisateur de V1.0 → poser le tag `v1.0.0` → ouvrir **V2.0 (Parcours Licence 2 & Licence 3 + Ateliers professionnels numériques)** selon la feuille de route.

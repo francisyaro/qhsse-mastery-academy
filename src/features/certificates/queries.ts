@@ -118,7 +118,33 @@ export async function listLearnerCertificatesAndEligibility(userId: string) {
     alreadyIssued: activeCertModuleIds.has(m.id),
   }));
 
-  return { certificates, eligibleModules };
+  // Éligibilité au certificat de Niveau 1 (après réussite de EXAM-N1-FINAL)
+  const { data: levelExams } =
+    assessIds.length > 0
+      ? await supabase
+          .from("assessments")
+          .select("id, level_id")
+          .in("id", assessIds)
+          .eq("scope", "level")
+      : { data: [] };
+
+  const eligibleLevelIds = [
+    ...new Set((levelExams ?? []).map((e) => e.level_id).filter((id): id is string => Boolean(id))),
+  ];
+  const { data: levels } =
+    eligibleLevelIds.length > 0
+      ? await supabase.from("academic_levels").select("id, code, title").in("id", eligibleLevelIds)
+      : { data: [] };
+
+  const activeLevelCert = certificates.some((c) => c.status === "active" && c.scope_type === "level");
+  const eligibleLevels = (levels ?? []).map((l) => ({
+    levelId: l.id,
+    levelCode: l.code,
+    levelTitle: l.title,
+    alreadyIssued: activeLevelCert,
+  }));
+
+  return { certificates, eligibleModules, eligibleLevels };
 }
 
 export async function getLearnerCompetencyPassport(userId: string) {
