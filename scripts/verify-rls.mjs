@@ -18,8 +18,8 @@ if (!url || !anonKey || !serviceKey) process.exit(1);
 const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 const anon = createClient(url, anonKey, { auth: { persistSession: false } });
 const suffix = Date.now();
-const emailA = `rls-v20-a-${suffix}@example.com`;
-const emailB = `rls-v20-b-${suffix}@example.com`;
+const emailA = `rls-v30-a-${suffix}@example.com`;
+const emailB = `rls-v30-b-${suffix}@example.com`;
 const password = "RlsTestPassword2026!";
 
 let idA;
@@ -41,29 +41,56 @@ try {
   await clientA.auth.signInWithPassword({ email: emailA, password });
   await clientB.auth.signInWithPassword({ email: emailB, password });
 
-  // 1. 27 modules publiés (15 N1 + 6 N2 + 6 N3)
+  // 1. 35 modules publiés (N1 à N5)
   const { data: pubMods } = await anon.from("modules").select("code").eq("status", "published");
-  assert((pubMods ?? []).length === 27, `Catalogue V2.0 : 27 modules publiés (N1+N2+N3)`);
+  assert((pubMods ?? []).length === 35, `Catalogue V3.0 : 35 modules publiés (N1→N5, trouvé ${(pubMods ?? []).length})`);
 
-  // 2. Examens finaux N2 & N3 accessibles
+  // 2. 5 examens finaux de niveau publiés
   const { data: lvlExams } = await clientA
     .from("assessments")
     .select("code")
-    .in("code", ["EXAM-N1-FINAL", "EXAM-N2-FINAL", "EXAM-N3-FINAL"]);
-  assert((lvlExams ?? []).length === 3, "Examens finaux N1, N2 et N3 publiés et accessibles");
+    .in("code", ["EXAM-N1-FINAL", "EXAM-N2-FINAL", "EXAM-N3-FINAL", "EXAM-N4-FINAL", "EXAM-N5-FINAL"]);
+  assert((lvlExams ?? []).length === 5, "Examens finaux N1 à N5 publiés et accessibles");
 
-  // 3. Isolation RLS de professional_workshops entre A et B
-  const { data: wB, error: wErr } = await clientB
-    .from("professional_workshops")
-    .insert({ user_id: idB, workshop_type: "risk_matrix", title: "Matrice confidentielle B", payload: { p: 3, g: 4 } })
+  // 3. simulation_answer_keys inaccessible aux apprenants
+  const { data: leakedKeys } = await clientA.from("simulation_answer_keys").select("*");
+  assert((leakedKeys ?? []).length === 0, "RLS V3.0 : simulation_answer_keys totalement inaccessible aux apprenants");
+
+  // 4. Soumission et correction serveur d'une simulation (SIM-CHANTIER-01)
+  const { data: sim } = await clientA.from("simulations").select("id").eq("code", "SIM-CHANTIER-01").single();
+  const { data: scs } = await clientA
+    .from("simulation_scenarios")
+    .select("id, step_order")
+    .eq("simulation_id", sim.id);
+  const decisions = Object.fromEntries((scs ?? []).map((s) => [s.id, "a"]));
+  const { data: simRes, error: simErr } = await clientA.rpc("submit_simulation_attempt", {
+    p_simulation_id: sim.id,
+    p_decisions: decisions,
+  });
+  assert(!simErr && simRes?.passed === true && Number(simRes?.score_ratio) === 1, "RPC submit_simulation_attempt corrige et valide côté serveur (100 %)");
+
+  // 5. Isolation RLS de simulation_attempts et professional_projects entre A et B
+  const { data: bSeesSimA } = await clientB.from("simulation_attempts").select("*").eq("id", simRes.attempt_id);
+  assert((bSeesSimA ?? []).length === 0, "RLS V3.0 : B ne peut pas lire les tentatives de simulation de A");
+
+  const { data: pB, error: pErr } = await clientB
+    .from("professional_projects")
+    .insert({
+      user_id: idB,
+      project_type: "applied_research",
+      title: "Rapport confidentiel B",
+      problem_statement: "Problématique de test RLS confidentielle",
+      objectives: "Objectif test",
+      methodology: "Méthodologie test",
+    })
     .select("id")
     .single();
-  assert(!wErr && Boolean(wB?.id), "B peut enregistrer son atelier professionnel");
+  assert(!pErr && Boolean(pB?.id), "B peut enregistrer son projet de recherche appliquée");
 
-  const { data: aSeesWB } = await clientA.from("professional_workshops").select("*").eq("id", wB.id);
-  assert((aSeesWB ?? []).length === 0, "RLS V2.0 : A ne peut pas lire les ateliers de B");
+  const { data: aSeesPB } = await clientA.from("professional_projects").select("*").eq("id", pB.id);
+  assert((aSeesPB ?? []).length === 0, "RLS V3.0 : A ne peut pas lire les projets de recherche de B");
 
-  console.log("\nTOUS LES TESTS V2.0 (N2/N3 + ATELIERS RLS) ONT RÉUSSI (4/4).");
+  console.log("\nTOUS LES TESTS V3.0 (MASTER N4/N5 + LABO VIRTUEL + RLS) ONT RÉUSSI (7/7).");
 } finally {
   if (idA) await admin.auth.admin.deleteUser(idA);
   if (idB) await admin.auth.admin.deleteUser(idB);

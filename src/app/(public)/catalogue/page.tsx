@@ -12,8 +12,6 @@ export const metadata: Metadata = {
 };
 
 const UPCOMING_LEVELS = [
-  { code: "N4", title: "Niveau 4 — Manager QHSSE (M1 interne)", status: "Prévu en V3.1" },
-  { code: "N5", title: "Niveau 5 — Expertise QHSSE avancée (M2 interne)", status: "Prévu en V3.2" },
   { code: "N6", title: "Niveau 6 — Préparation NEBOSH / IOSH / ISO (non agréée)", status: "Prévu en V4.x" },
   { code: "N7", title: "Niveau 7 — Expertise professionnelle et conseil", status: "Prévu en V5.1" },
 ];
@@ -25,22 +23,23 @@ export default async function CataloguePage() {
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
       <div className="space-y-3">
         <Badge tone="success">
-          V2.4 — Niveaux 1, 2 et 3 ouverts ({publishedModules.length} modules + ateliers pro)
+          V3.5 — Niveaux 1 à 5 ouverts ({publishedModules.length} modules, ateliers &amp; laboratoire virtuel)
         </Badge>
         <h1 className="text-3xl font-bold tracking-tight">Catalogue des parcours</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Les parcours internes Niveau 1 (Fondamentaux), Niveau 2 (Technicien QHSSE) et Niveau 3
-          (Chargé QHSSE) sont publiés avec leurs évaluations, examens de niveau, certificats
-          internes et ateliers professionnels numériques. Les niveaux N4–N7 restent en préparation.
+          Les parcours internes Niveau 1 (L1) à Niveau 5 (M2 : Management stratégique, HAZOP, Bow-Tie,
+          LOPA, ATEX, EIES &amp; recherche appliquée) sont publiés avec leurs évaluations, certificats
+          internes, ateliers pro, laboratoire virtuel et entreprise fictive FTIE. Les niveaux N6–N7
+          restent en préparation.
         </p>
       </div>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-semibold">
-            Niveaux 1, 2 &amp; 3 — Modules publiés ({publishedModules.length})
+            Niveaux 1 à 5 — Modules publiés ({publishedModules.length})
           </h2>
-          <Badge tone="primary">Niveaux pédagogiques internes L1 → L3</Badge>
+          <Badge tone="primary">Niveaux pédagogiques internes L1 → M2</Badge>
         </div>
 
         <div className="grid gap-4">

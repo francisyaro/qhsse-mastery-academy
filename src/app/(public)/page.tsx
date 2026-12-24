@@ -32,7 +32,7 @@ export default function HomePage() {
       <section className="border-b border-border bg-surface">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="max-w-3xl space-y-6">
-            <Badge tone="success">Version V2.4 — Parcours L1–L3 &amp; Ateliers professionnels</Badge>
+            <Badge tone="success">Version V3.5 — Parcours L1–M2, Laboratoire virtuel &amp; Recherche</Badge>
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
               De l&apos;apprentissage à l&apos;expertise professionnelle en QHSSE.
             </h1>
@@ -74,11 +74,11 @@ export default function HomePage() {
               <div className="space-y-2 text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">Transparence sur l&apos;état actuel</p>
                 <p>
-                  En version <strong>V0.2</strong>, les trois premiers modules académiques du Niveau 1
-                  (28 chapitres, exercices d&apos;application, glossaire et références vérifiables) sont
-                  ouverts à l&apos;étude avec lecteur de cours, progression, notes et favoris. Le moteur
-                  d&apos;évaluation autonome arrivera en <strong>V0.3</strong> et les certificats
-                  internes en <strong>V0.4</strong>.
+                  En version <strong>V3.5</strong>, les niveaux internes 1 à 5 (35 modules de L1 à M2),
+                  le moteur d&apos;évaluation autonome, les certificats internes vérifiables, le tuteur IA,
+                  les ateliers professionnels, le laboratoire virtuel, l&apos;entreprise virtuelle FTIE et
+                  l&apos;espace de recherche appliquée sont opérationnels. Les préparations aux
+                  qualifications internationales (NEBOSH, IOSH, ISO) arriveront en <strong>V4.0</strong>.
                 </p>
               </div>
             </div>

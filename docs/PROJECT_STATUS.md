@@ -1,22 +1,24 @@
 # État du projet
 
-- **Version actuelle** : V2.4 — Parcours Licence 2 & Licence 3 + Ateliers professionnels numériques (**livrée en préproduction, en attente de validation utilisateur avant tag `v2.4.0`**)
-- **Dernière version validée** : V1.0 (`v1.0.0`)
-- **Date** : 2026-12-22
+- **Version actuelle** : V3.5 — Parcours Master (N4/N5), Laboratoire virtuel QHSSE, QHSSE Virtual Company (FTIE) & Projet de recherche appliquée (**livrée en préproduction, en attente de validation utilisateur avant tag `v3.5.0`**)
+- **Dernière version validée** : V2.4 (`v2.4.0`)
+- **Date** : 2026-12-24
 
-## Terminé (V2.1–V2.4)
-- Tag `v1.0.0` posé et poussé sur GitHub.
-- Migration SQL `20261222150000_workshops_and_v2.sql` appliquée sur `qhsse-mastery-academy-staging` (`cxizfcmxfzeikkgcylsk`).
-- **27 modules publiés** au total : 15 Niveau 1 + 6 Niveau 2 Technicien QHSSE (`QHSSE-201`..`QHSSE-206`) + 6 Niveau 3 Chargé QHSSE (`QHSSE-301`..`QHSSE-306`, incluant le projet multidisciplinaire de fin de niveau 3).
-- Examens finaux `EXAM-N1-FINAL`, `EXAM-N2-FINAL`, `EXAM-N3-FINAL` + certificats internes de niveau vérifiables.
-- **Ateliers professionnels numériques (`/espace/ateliers`)** : matrice de risques, arbre des causes, rapport d'inspection & plan d'action, calculateurs TF/TG + indice VLEP + IPR AMDEC, audit interne & non-conformité, sauvegardés en base par utilisateur.
+## Terminé (V3.1–V3.5)
+- Tag `v2.4.0` posé et poussé sur GitHub.
+- Migration SQL `20261224100000_master_and_virtual_lab.sql` appliquée sur `qhsse-mastery-academy-staging` (`cxizfcmxfzeikkgcylsk`) : tables `simulations`, `simulation_scenarios`, `simulation_answer_keys` (admin-only), `simulation_attempts`, `professional_projects` + RPC `submit_simulation_attempt`.
+- **35 modules publiés** au total : 15 N1 + 6 N2 + 6 N3 + **4 Niveau 4 Manager QHSSE** (`QHSSE-401`..`QHSSE-404`) + **4 Niveau 5 Expertise QHSSE avancée** (`QHSSE-501`..`QHSSE-504` : HAZOP/Bow-Tie, LOPA/SIL, ATEX, EIES/Recherche appliquée).
+- Examens finaux `EXAM-N1-FINAL` à `EXAM-N5-FINAL` publiés.
+- **Laboratoire virtuel QHSSE (`/espace/laboratoire`)** : 4 simulations interactives sur scénarios structurés (2 étapes chacune : inspection chantier, hygiène industrielle bruit/solvants, audit interne ISO 45001, gestion de crise fuite NH3) évaluées côté serveur.
+- **QHSSE Virtual Company (`/espace/entreprise-virtuelle`)** : entreprise fictive fil conducteur **FasoTech Industrie & Énergie (FTIE)** (organigramme, 4 unités industrielles, indicateurs simulés, 5 missions progressives du Stagiaire au Consultant).
+- **Projet de recherche appliquée (`/espace/recherche`)** : espace structuré (problématique, objectifs, méthodologie, données simulées explicitement identifiées, analyse, conclusions), persistance RLS par utilisateur et export Markdown (`.md`).
 
-## Derniers tests (2026-12-22)
+## Derniers tests (2026-12-24)
 - `npm.cmd run typecheck` : **RÉUSSI** (0 erreur).
 - `npm.cmd run lint` : **RÉUSSI** (0 erreur, 0 avertissement).
-- `npm.cmd run test` : **RÉUSSI** (9 fichiers, 22 tests).
-- `npm.cmd run build` : **RÉUSSI**.
-- `node scripts/verify-rls.mjs` (Supabase staging réel) : **RÉUSSI** (4/4 assertions V2.0 : 27 modules publiés, examens N1/N2/N3, isolation RLS `professional_workshops`).
+- `npm.cmd run test` : **RÉUSSI** (10 fichiers, 25 tests).
+- `npm.cmd run build` : **RÉUSSI** (Next.js 16.5.3 Turbopack).
+- `node scripts/verify-rls.mjs` (Supabase staging réel) : **RÉUSSI** (7/7 assertions V3.0 : 35 modules publiés, examens N1–N5, `simulation_answer_keys` inaccessible aux apprenants, RPC `submit_simulation_attempt` serveur, isolation RLS `simulation_attempts` & `professional_projects`).
 
 ## Prochaine tâche prioritaire
-Obtenir la validation utilisateur de V2.4 → poser le tag `v2.4.0` → ouvrir **V3.0 (Parcours Master N4/N5, Laboratoire virtuel QHSSE, QHSSE Virtual Company & Projet de recherche appliquée)**.
+Obtenir la validation utilisateur de V3.5 → poser le tag `v3.5.0` → ouvrir **V4.0 (Préparation aux qualifications internationales : NEBOSH IGC, NEBOSH Level 6 Diploma, IOSH Managing Safely, Audits ISO, Exam Coach & Orientation officielle)**.

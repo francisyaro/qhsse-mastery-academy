@@ -2,7 +2,17 @@
 
 Format inspiré de Keep a Changelog ; versions SemVer.
 
-## [Non publié] — V2.0 (V2.1–V2.4) Parcours Licence 2 & Licence 3 + Ateliers professionnels (en attente de validation — 2026-12-22)
+## [3.5.0] — V3.0 (V3.1–V3.5) Parcours Master (N4/N5), Laboratoire virtuel & Recherche appliquée (2026-12-24)
+### Ajouté
+- Migration SQL `20261224100000_master_and_virtual_lab.sql` : tables `simulations`, `simulation_scenarios`, `simulation_answer_keys` (admin-only), `simulation_attempts`, `professional_projects` et RPC serveur `submit_simulation_attempt`.
+- **V3.1 — Niveau 4 (Manager QHSSE, M1 interne)** : 4 modules (`QHSSE-401` à `QHSSE-404` : stratégie & culture de sécurité, ISO 31000 & ISO 19011, sous-traitants & RPS, gestion de crise & PCA) et `EXAM-N4-FINAL`.
+- **V3.2 — Niveau 5 (Expertise QHSSE avancée, M2 interne)** : 4 modules (`QHSSE-501` à `QHSSE-504` : HAZID/HAZOP/Bow-Tie, LOPA/SIL, ATEX, EIES séquence ERC & méthodologie de recherche) et `EXAM-N5-FINAL`.
+- **V3.3 — Laboratoire virtuel QHSSE (`/espace/laboratoire`)** : 4 simulations interactives sur scénarios structurés (inspection chantier BTP, hygiène industrielle bruit/solvants, audit interne ISO 45001, gestion de crise fuite NH3) évaluées côté serveur.
+- **V3.4 — QHSSE Virtual Company (`/espace/entreprise-virtuelle`)** : entreprise industrielle fictive **FasoTech Industrie & Énergie (FTIE)** avec organigramme, 4 unités, indicateurs simulés et 5 missions progressives.
+- **V3.5 — Projet de recherche appliquée (`/espace/recherche`)** : espace structuré avec mention explicite des données simulées, sauvegarde RLS par utilisateur et export Markdown (`.md`).
+- Tests unitaires (25 tests Vitest) et tests live Supabase V3.0 (7/7 assertions RLS et correction serveur).
+
+## [2.4.0] — V2.0 (V2.1–V2.4) Parcours Licence 2 & Licence 3 + Ateliers professionnels (2026-12-22)
 ### Ajouté
 - Migration SQL `20261222150000_workshops_and_v2.sql` : table `professional_workshops` isolée par RLS.
 - **V2.1 — Niveau 2 (Technicien QHSSE)** : 6 modules opérationnels (`QHSSE-201` à `QHSSE-206`), évaluations et `EXAM-N2-FINAL` (débloquant le Certificat interne Niveau 2).
